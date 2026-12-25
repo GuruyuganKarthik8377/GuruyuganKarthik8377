@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- The winner's scene behind the Vantage card: car 44 on a lit podium, under a big screen. Source of winner.webp and
+     winner-phone.webp. car3d.html supplies the car; this page builds everything around it and films both with one camera.
+     All positions are in card units, so the chart drawn by panels.py lands exactly on the screen. The camera looks straight
+     ahead, which keeps the screen a true rectangle. Needs three.js (MIT) at /_render/three.module.js.
+     Computer: winner3d.html    Phone: winner3d.html?phone -->
+<meta charset="utf-8"><style>html,body{margin:0;background:#000}iframe{position:absolute;left:-9999px;border:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/_render/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const Q=new URLSearchParams(location.search),ph=Q.has('phone'),q=(k,d)=>+(Q.get(k)??d);
+/* card units: size, horizon, car centre, units per metre at the car, and the screen's rectangle */
+const U=ph?500:1000,VV=q('v',ph?650:660),HY=q('hy',ph?424:356),CX=q('cx',ph?250:432),SC=q('s',ph?78:112),[lx,ly,lw,lh]=ph?[26,26,448,380]:[516,36,448,380];
+const k=q('k',2),half=Math.max(HY,VV-HY),W=U*k,H=Math.round(2*half*k),D=15,EY=q('ey',2.05),az=q('az',30)*Math.PI/180,FL=-.15;
+const ax=(U/2-CX)/SC,fov=2*Math.atan(half/SC/D)*180/Math.PI,R=(x,y,z)=>[x*Math.cos(az)+z*Math.sin(az),y,-x*Math.sin(az)+z*Math.cos(az)],view={pos:R(ax,EY,D),aim:R(ax,EY,0),fov,wet:q('wet',1.5)};
+const at=(u,v,z)=>{const s=SC*D/(D-z);return [ax+(u-U/2)/s,EY-(v-HY)/s,s]};         /* card units to metres at depth z */
+const ren=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(W,H);ren.setClearColor(0,0);ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
+const scene=new T.Scene(),root=new T.Group(),floor=new T.Group();scene.add(root,floor);
+const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.5,metalness:.15,...o}),glow=(c,p=1,o={})=>new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(p),...o}),neon=(c,o={})=>new T.MeshBasicMaterial({color:c,toneMapped:false,...o});
+const mesh=(g,m,x=0,y=0,z=0,p=root)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o},box=(x,y,z,w,h,d,m,p)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;return t};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+/* back wall: tall dark panels with thin red light between some of them */
+const ZW=-6.5;box(0,4,ZW-.3,60,12,.2,std('#08080a'));
+for(let i=-14;i<=14;i++){const x=i*1.3+.35;box(x,4,ZW-.1,1.24,12,.14,std(i%2?'#131316':'#18181c',{roughness:.42}));if(i%3===0){box(x+.65,4,ZW-.06,.02,12,.05,neon(ph||x>-1?'#b3121d':'#4d0b11'))}}
+/* red wash behind the car */
+mesh(new T.PlaneGeometry(17,7),new T.MeshBasicMaterial({map:tex(512,256,(g,w,h)=>{g.scale(1,.5);const l=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);[[0,'rgba(176,16,28,.62)'],[.4,'rgba(124,12,20,.36)'],[1,'rgba(90,6,12,0)']].forEach(([o,c])=>l.addColorStop(o,c));g.fillStyle=l;g.fillRect(0,0,w,w)}),transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),.4,1.1,ZW+.12);
+box(0,FL+.07,ZW+.16,60,.035,.05,neon('#ff3441'));
+
+/* the screen: a bezel, a dark face for the chart, and brackets up to the truss */
+const ZS=-4;{const [x0,y0,s]=at(lx,ly,ZS),w=lw/s,h=lh/s,x=x0+w/2,y=y0-h/2,b=.075;
+ box(x,y,ZS-.12,w+b*2,h+b*2,.2,std('#222226',{metalness:.7,roughness:.35}));mesh(new T.PlaneGeometry(w,h),neon('#121215'),x,y,ZS+.001);
+ for(const [a,c,e,f] of [[x,y+h/2+b*.5,w+b*2,.018],[x,y-h/2-b*.5,w+b*2,.018]])box(a,c,ZS-.005,e,f,.02,neon('#ff2f3b'));
+ for(const o of [-.36,.36])box(x+o*w,y+h/2+2,ZS-.15,.06,4,.06,std('#2c2c31',{metalness:.8}));
+ const L=new T.PointLight('#ff3a40',10,9,1.7);L.position.set(x,y-h/2-.2,ZS+.9);root.add(L)}
+
+/* truss and lamps */
+if(!ph){const TY=at(0,14,-1.6)[1];for(const [y,z] of [[0,0],[.26,0],[.13,.22]]){const p=mesh(new T.CylinderGeometry(.022,.022,40,10),std('#5b5c63',{metalness:.85,roughness:.3}),0,TY+y,-1.6+z);p.rotation.z=Math.PI/2}
+ for(let i=-60;i<60;i++){const p=mesh(new T.CylinderGeometry(.011,.011,.37,8),std('#4a4b52',{metalness:.85,roughness:.3}),i*.26,TY+.13,-1.6);p.rotation.z=i%2?.78:-.78}}
+
+/* light falling from above, added over everything behind the car */
+const beams=new T.Group();root.add(beams);
+const beamTex=tex(256,512,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const t=y/h,r=Math.abs(x/w-.5)*2/(.16+.84*t),a=Math.max(0,1-r*r)**1.6*(1-t)**1.15;d.data.set([255,255,255,255*a],(y*w+x)*4)}g.putImageData(d,0,0)});
+const beam=(x,y,z,w,h,rot,c,o)=>{const g=new T.PlaneGeometry(w,h);g.translate(0,-h/2,0);const m=mesh(g,new T.MeshBasicMaterial({map:beamTex,color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),x,y,z,beams);m.rotation.z=rot};
+{const top=at(0,ph?-60:-30,-1.4)[1];for(const [x,r,o] of ph?[[-2.2,.24,.3],[2.2,-.24,.3]]:[[-3.1,.3,.34],[-.5,.03,.3],[2.7,-.27,.3]])beam(x,top,-1.4,4.6,top+.9,r,'#ffe4e0',o);
+ for(const x of ph?[-3,3]:[-6,-4.6,5.4])beam(x,top+1,-5.6,3.2,8,x<0?-.12:.12,'#ff2a34',.3)}
+
+/* podium: a low round step, bright where the lamps land, with a ring of light round the edge */
+const PR=3.55,topTex=tex(1024,1024,(g,w)=>{const l=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);[[0,'#c9c6c8'],[.4,'#8e8b90'],[.75,'#4b494e'],[1,'#29282b']].forEach(([o,c])=>l.addColorStop(o,c));g.fillStyle=l;g.beginPath();g.arc(w/2,w/2,w/2,0,7);g.fill();
+ g.lineWidth=5;g.strokeStyle='rgba(240,32,44,.95)';g.beginPath();g.arc(w/2,w/2,w*.462,0,7);g.stroke();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(w/2,w/2,w*.448,0,7);g.stroke()});
+const disc=mesh(new T.CircleGeometry(PR,160),neon('#ffffff',{map:topTex,transparent:true,opacity:.9}),0,-.002,0,floor);disc.rotation.x=-Math.PI/2;
+mesh(new T.CylinderGeometry(PR,PR,-FL,200,1,true),std('#1b1b1e',{metalness:.6}),0,FL/2,0);mesh(new T.CylinderGeometry(PR+.006,PR+.006,.035,200,1,true),neon('#ffffff'),0,FL+.085,0);
+mesh(new T.RingGeometry(PR,PR+1.5,160),new T.MeshBasicMaterial({map:tex(512,512,(g,w)=>{const l=g.createRadialGradient(w/2,w/2,w/2*PR/(PR+1.5),w/2,w/2,w/2);l.addColorStop(0,'rgba(255,190,186,.5)');l.addColorStop(.25,'rgba(255,60,60,.2)');l.addColorStop(1,'rgba(255,40,40,0)');g.fillStyle=l;g.fillRect(0,0,w,w)}),transparent:true,blending:T.AdditiveBlending,depthWrite:false}),0,FL+.004,0,floor).rotation.x=-Math.PI/2;
+const base=mesh(new T.PlaneGeometry(90,60),new T.MeshBasicMaterial({color:'#0a0a0c',transparent:true,opacity:.66}),0,FL,8,floor);base.rotation.x=-Math.PI/2;base.renderOrder=-1;
+
+/* the P1 board, turned a little towards the car */
+if(!ph){const z=q('bz',.9),[x,,s]=at(q('bx',872),0,z),bw=1.06,bh=1.22,G=new T.Group();G.position.set(x,FL,z);G.rotation.y=q('by',-.2);root.add(G);
+ const face=tex(1024,1300,(g,w,h)=>{g.fillStyle='#c00a16';g.fillRect(0,0,w,h);const l=g.createLinearGradient(0,0,w,h);l.addColorStop(0,'rgba(255,90,90,.35)');l.addColorStop(.5,'rgba(255,40,40,0)');l.addColorStop(1,'rgba(60,0,0,.35)');g.fillStyle=l;g.fillRect(0,0,w,h);
+  g.fillStyle='#fff';g.fillRect(44,44,w-88,10);g.fillRect(44,h-54,w-88,10);g.textAlign='center';g.textBaseline='alphabetic';g.font='italic 900 690px "Helvetica Neue",Arial';g.fillText('P1',w/2-24,800);g.font='italic 800 168px "Helvetica Neue",Arial';g.fillText('VANTAGE',w/2-6,1108)});
+ box(0,.24+bh/2,0,bw+.07,bh+.07,.07,neon('#e9e6e6'),G);mesh(new T.PlaneGeometry(bw,bh),new T.MeshBasicMaterial({map:face,color:new T.Color(1,1,1),toneMapped:false}),0,.24+bh/2,.037,G);
+ for(const o of [-.36,.36]){box(o,.15,0,.06,.32,.06,std('#8b8d94',{metalness:.9,roughness:.3}),G);box(o,.015,0,.08,.03,.5,std('#3a3a40',{metalness:.8}),G)}
+ const sh=mesh(new T.PlaneGeometry(1.9,.9),new T.MeshBasicMaterial({map:tex(256,128,(g,w,h)=>{const l=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);l.addColorStop(0,'rgba(0,0,0,.75)');l.addColorStop(1,'rgba(0,0,0,0)');g.scale(1,.5);g.fillStyle=l;g.fillRect(0,0,w,w)}),transparent:true,depthWrite:false}),x,FL+.006,z,floor);sh.rotation.x=-Math.PI/2}
+
+/* confetti that has already landed; panels.py draws the pieces still falling */
+for(let i=0;i<(ph?90:170);i++){const a=rnd()*7,r=Math.sqrt(rnd())*(ph?4.2:6.4),x=Math.cos(a)*r,z=Math.sin(a)*r*.8+.6,on=Math.hypot(x,z)<PR,p=mesh(new T.PlaneGeometry(.05+rnd()*.035,.03+rnd()*.02),glow(['#e8202b','#f4f2f0','#a10d16','#ff4a52'][i%4],.95,{side:T.DoubleSide}),x,(on?0:FL)+.014,z,floor);p.rotation.set(-Math.PI/2+(rnd()-.5)*.5,(rnd()-.5)*.5,rnd()*6)}
+
+root.add(new T.AmbientLight('#ffffff',.35));const key=new T.DirectionalLight('#ffffff',1.1);key.position.set(-3,8,9);root.add(key);
+root.rotation.y=floor.rotation.y=az;
+const cam=new T.PerspectiveCamera(fov,W/H,.5,90);cam.position.set(...view.pos);cam.lookAt(...view.aim);
+const big=document.createElement('canvas');big.width=W;big.height=H;const g=big.getContext('2d');g.fillStyle='#0d0d0f';g.fillRect(0,0,W,H);
+root.scale.y=-1;root.position.y=2*FL;floor.visible=beams.visible=false;ren.render(scene,cam);g.filter=`blur(${W/420}px)`;g.drawImage(ren.domElement,0,0);g.filter='none';
+root.scale.y=1;root.position.y=0;floor.visible=beams.visible=true;ren.render(scene,cam);g.drawImage(ren.domElement,0,0);
+const f=document.createElement('iframe');f.width=W;f.height=H;f.src=`car3d.html?sweep&w=${W}&h=${H}&e=${q('e',1.5)}`;document.body.append(f);await new Promise(r=>{const t=setInterval(()=>{if(f.contentDocument?.title==='ready'){clearInterval(t);r()}},50)});
+g.drawImage(f.contentWindow.shot(view,1),0,0);
+const out=document.createElement('canvas');out.width=W;out.height=Math.round(VV*k);out.getContext('2d').drawImage(big,0,-Math.round((half-HY)*k));document.body.append(out);document.title='ready';
+</script>

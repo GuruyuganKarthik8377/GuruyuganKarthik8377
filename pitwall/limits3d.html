@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Track-limits replay: car 44 over the white line, from above. Source of limits-track.webp and limits-car.webp.
+     car3d.html and track3d.html filmed by one camera; the car is moved and turned by moving the track's camera instead. -->
+<meta charset="utf-8"><style>html,body{margin:0;background:#000}iframe{position:absolute;left:-9999px;border:0}canvas{display:block}</style>
+<script type="module">
+const Q=new URLSearchParams(location.search),q=(k,d)=>+(Q.get(k)??d),W=q('w',2000),H=q('h',800);
+const load=u=>new Promise(r=>{const f=document.createElement('iframe');f.width=W;f.height=H;f.src=u;document.body.append(f);const t=setInterval(()=>{if(f.contentDocument?.title==='ready'){clearInterval(t);r(f.contentWindow)}},50)});
+const [track,car]=await Promise.all([load(`track3d.html?sweep&w=${W}&h=${H}`),load(`car3d.html?sweep&w=${W}&h=${H}`)]);
+const az=q('az',52)*Math.PI/180,D=q('d',11),y=q('y',5),tx=q('tx',-1.6),ty=q('ty',.2),tz=q('tz',0),fov=q('fov',24),run=Math.sqrt(D*D-(y-ty)**2);
+const v={pos:[tx+run*Math.sin(az),y,tz+run*Math.cos(az)],aim:[tx,ty,tz],fov,wet:0},cz=q('cz',4.9),yaw=q('yaw',4)*Math.PI/180;
+const T=p=>[p[0]*Math.cos(yaw)+p[2]*Math.sin(yaw),p[1],-p[0]*Math.sin(yaw)+p[2]*Math.cos(yaw)+cz];   /* car space to track space */
+const out=document.createElement('canvas');out.width=W;out.height=H;const g=out.getContext('2d'),only=Q.get('only');
+if(only!=='car')g.drawImage(track.shot({...v,pos:T(v.pos),aim:T(v.aim)}),0,0);if(only!=='track')g.drawImage(car.shot(v,10),0,0);
+if(only==='car')document.body.style.background=document.documentElement.style.background='transparent';
+document.body.append(out);document.title='ready';
+</script>
