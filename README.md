@@ -2,7 +2,7 @@
   <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="assets/m-hero-still.svg">
   <source media="(max-width: 700px)" srcset="assets/m-hero.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero-still.svg">
-  <img src="assets/hero.svg" width="100%" alt="Guruyugan Karthik. AI Security and Blockchain Engineer. I build AI agents that know when to brake. The camera sweeps round a red racing car, number 44, as five red lights go out. It then runs past a full grandstand under a dark red sky, with live telemetry below.">
+  <img src="assets/hero.svg" width="100%" alt="Guruyugan Karthik. AI Security and Blockchain Engineer. I build AI agents that know when to brake. The camera sweeps round a red racing car, number 44, on a wet grid under floodlights as five red lights come on. They go out and it launches past a full grandstand, sparks flying, with live telemetry below.">
 </picture>
 
 <div align="center">

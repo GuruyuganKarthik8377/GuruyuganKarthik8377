@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Source model for pitwall/track.webp: the circuit behind the car. Same camera as car3d.html.
+<!-- The drawn circuit that limits3d.html films from above. Same camera as car3d.html.
      Needs three.js (MIT) at /_render/three.module.js. Open with ?w=3200&h=1920. -->
 <meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"/_render/three.module.js"}}</script>
@@ -9,7 +9,7 @@ const Q=new URLSearchParams(location.search),q=(k,d)=>+(Q.get(k)||d),W=q('w',200
 const ren=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(W,H);document.body.append(ren.domElement);
 /* camera: must match car3d.html and hero.py */
 const az=q('az',28)*Math.PI/180,D=14,CY=1.5,TX=.2,TY=.95,FOV=16.1;
-const SWEEP=Q.has('sweep');   /* wider world for sweep3d.html, where the camera moves */
+const SWEEP=Q.has('sweep');   /* wider world for limits3d.html, where the camera moves */
 const cam=new T.PerspectiveCamera(FOV,W/H,SWEEP?.25:1,SWEEP?14000:2500),run=Math.sqrt(D*D-(CY-TY)**2);
 cam.position.set(TX+run*Math.sin(az),CY,run*Math.cos(az));cam.lookAt(TX,TY,0);
 const C=[cam.position.x,cam.position.z],F=[-Math.sin(az),-Math.cos(az)],R=[Math.cos(az),-Math.sin(az)];

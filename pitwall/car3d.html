@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Source model for pitwall/car.webp, which hero.py embeds. To re-render: put three.js (MIT) in /_render/,
+<!-- Source model for pitwall/car.webp, the car in the pit garage (sections.py, phone.py). To re-render: put three.js (MIT) in /_render/,
      serve the repo, open this page with ?w=4000&h=2400 and save the canvas at half size.
      Units are metres. x = forward, y = up, z = toward the camera. -->
 <meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style>
@@ -192,7 +192,7 @@ const ground=new T.Mesh(new T.PlaneGeometry(14,8),new T.ShadowMaterial({opacity:
 const az=+(Q.get('az')||28)*Math.PI/180,D=14,CY=1.5,TX=.2,TY=.95,run=Math.sqrt(D*D-(CY-TY)**2),cam=new T.PerspectiveCamera(16.1,W/H,Q.has('sweep')?.15:1,60);
 cam.position.set(TX+run*Math.sin(az),CY,run*Math.cos(az));cam.lookAt(TX,TY,0);
 const out=document.createElement('canvas');out.width=W;out.height=H;const g=out.getContext('2d');
-/* v = {pos, aim, fov} moves the camera (sweep3d.html); without it this is the hero view */
+/* v = {pos, aim, fov} moves the camera (limits3d.html); without it this is the hero view */
 window.shot=(v,n=+(Q.get('blur')||10),turn=0)=>{let f0=.72,f1=.835;if(v){cam.position.set(...v.pos);cam.fov=v.fov;cam.updateProjectionMatrix();cam.lookAt(...v.aim);cam.updateMatrixWorld();
  const y=q=>.5-V(...q).project(cam).y/2,at=y([0,0,0]),m=at-y([0,1,0]);f0=at+m*.215;f1=at+m*.83}
 car.scale.y=1;ground.visible=true;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);

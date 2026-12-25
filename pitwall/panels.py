@@ -32,7 +32,7 @@ STACK = [       # tyre compound, group, (tool, icon)
     ("SOFT", "AI and agents", [("Python", "python"), ("Claude API", "claude"), ("LangGraph", "langgraph"), ("FastAPI", "fastapi"), ("FAISS", "meta")]),
     ("MEDIUM", "Web and mobile", [("TypeScript", "typescript"), ("Next.js", "nextdotjs"), ("React", "react"), ("Tailwind", "tailwindcss"), ("Three.js", "threedotjs"), ("Flutter", "flutter"), ("Dart", "dart")]),
     ("HARD", "Data and infra", [("Supabase", "supabase"), ("Docker", "docker"), ("GitHub Actions", "githubactions"), ("Firebase", "firebase"), ("Vercel", "vercel")]),
-    ("SOFT", "Web3", [("Solidity", "solidity"), ("Rust", "rust"), ("Hardhat", "hardhat"), ("ethers.js", "ethers"), ("IPFS", "ipfs"), ("Midnight ZK", "midnight"), ("Stellar", "stellar")]),
+    ("INTER", "Web3", [("Solidity", "solidity"), ("Rust", "rust"), ("Hardhat", "hardhat"), ("ethers.js", "ethers"), ("IPFS", "ipfs"), ("Midnight ZK", "midnight"), ("Stellar", "stellar")]),
 ]
 # no public-domain logo for these two, so they get a plain symbol
 ICONS["hardhat"] = "M2 17h20v3H2zM4 15.500a8 8 0 0 1 5-7.400V13h1.500V6h3v7H15V8.100a8 8 0 0 1 5 7.400z"
@@ -260,13 +260,15 @@ def links():
             (OUT / f"{name}.svg").write_text(out if alone else cell(out, 2, i % 2, 500), encoding="utf-8")
 
 
-COMPOUND = {"SOFT": "#E8202B", "MEDIUM": "#FFD12E", "HARD": "#F4F4F6"}
+COMPOUND = {"SOFT": "#E8202B", "MEDIUM": "#FFD12E", "HARD": "#F4F4F6", "INTER": "#3DB54A"}
 
 
 def tyre(compound, spokes=10):
-    """A slick seen side on, 84 units across: compound name and colour band on the sidewall, matching rim."""
+    """A tyre seen side on, 84 units across: compound name and colour band on the sidewall, matching rim. The intermediate has rain grooves cut into its edge."""
     col, size, base = COMPOUND[compound], 11, 30.2
     t = '<circle r="42" fill="url(#rub)"/><circle r="41.4" fill="none" stroke="#6C6E7C" stroke-width="1" opacity=".7"/>'
+    if compound == "INTER":
+        t += "".join(f'<path d="M-1.6 -42.6L1.6 -37.4" stroke="{INK}" stroke-width="2.2" transform="rotate({k * 12})"/>' for k in range(30))
     span = width(compound, size, "semi", 1.2) / 34
     a, r = span / 2 + .16, 34.2
     for turn in (0, 180):
@@ -284,7 +286,7 @@ def tyre(compound, spokes=10):
 
 
 def stack():
-    """Four tyres, four disciplines, in the three dry compounds. Each tool is a key that lights up in turn, like a start sequence."""
+    """Four tyres, four disciplines: the three dry compounds and the intermediate for a wet track. Each tool is a key that lights up in turn, like a start sequence."""
     W, x0, x1, pitch = 1000, 262, 970, 112
     H = 22 + pitch * len(STACK) + 6
     css = "@keyframes r{to{transform:rotate(360deg)}}@keyframes g{0%,24%,100%{opacity:0}5%{opacity:1}}.g{opacity:0;animation:g 9s linear infinite}"
