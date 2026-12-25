@@ -201,16 +201,26 @@ def source():
         save(f"m-{slug}", W, 190, f"{name} {pr}. {did}. {state}.", b, "", css, 12)
 
 
+# car 44 comes down the pit lane, stops at the garage and leaves again, every 22 seconds. It follows the lane's own perspective:
+# the two far ends are where the camera of blender/garage.py sees the car 12 m before and 7 m after the box.
+STOP = ("@keyframes i{0%{transform:translate(-847px,-48px) scale(.715);animation-timing-function:cubic-bezier(.12,.72,.2,1)}15%{transform:none}82%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.5)}93%,100%{transform:translate(900px,51px) scale(1.303)}}"
+        ".i{transform-origin:480px 277px;animation:i 22s 2s infinite both}@keyframes j{0%,8%{opacity:1}14%,82%{opacity:0}84%,100%{opacity:1}}.j{animation:j 22s 2s infinite both}")
+
+
+def pit(x, y, k=1):
+    """The garage, 1000 x 341, with car 44 in front of it. Without motion the car stands at the box."""
+    car, wheels = (image(f"pit-{part}.webp", 180, 120, 700, 221) for part in ("car", "wheels"))
+    return f'<g transform="translate({x} {y}) scale({k})">{image("pit.webp", 0, 0, 1000, 341)}<g class="i">{car}<g class="j" opacity="0">{wheels}</g></g></g>'
+
+
 def radio():
-    """The pit wall asks, car 44 answers, while it makes a pit stop every 22 seconds."""
+    """The pit wall asks, car 44 answers, during a pit stop."""
     W, H, top = 1000, 582, 241
     css = ("@keyframes m{from{opacity:0;transform:translateY(10px)}}.m{animation:m .45s ease-out both}"
            "@keyframes w{0%,100%{transform:scaleY(.25)}30%{transform:scaleY(1)}65%{transform:scaleY(.5)}}.w{transform-box:fill-box;transform-origin:center;animation:w .9s ease-in-out infinite}"
-           "@keyframes i{0%{transform:translateX(-860px);animation-timing-function:cubic-bezier(.12,.72,.2,1)}15%{transform:none}82%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.5)}93%,100%{transform:translateX(860px)}}.i{animation:i 22s 2s infinite both}"
-           "@keyframes o{50%{opacity:.3}}.o{animation:o 1.6s ease-in-out infinite}")
+           "@keyframes o{50%{opacity:.3}}.o{animation:o 1.6s ease-in-out infinite}" + STOP)
     defs = f'<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></linearGradient>'
-    b = rect(0, 0, W, H, INK) + image("pit.webp", 0, top, W, H - top) + rect(0, top - 1, W, 74, "url(#f)")
-    b += f'<g class="i">{image("car.webp", 200, top + 135, 622.5, 172.5)}</g>'
+    b = rect(0, 0, W, H, INK) + pit(0, top) + rect(0, top - 1, W, 74, "url(#f)")
     # channel header
     b += f'<circle class="o" cx="42" cy="38" r="6" fill="{HOT}"/>' + text("Pit wall to car 44", 58, 44.5, 19, WHITE, "semi")
     for i in range(40):

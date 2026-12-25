@@ -91,6 +91,13 @@ def sparks(frames, start, cycle=12.5, again=5.1):
                    for i, c in enumerate(frames) if c)
 
 
+def wheels(frames, start):
+    """The rims turning: a short loop on top of the car, one step per film frame. The first step stays underneath, so there is never a gap."""
+    n = len(frames)
+    return "".join(cut(c, "webp", 'visibility="hidden"', f'<set attributeName="visibility" to="visible" begin="{start:.3f}s"/>' if j == 0 else every(n / FPS, start, [(j / FPS, min(n, j + 1.5) / FPS)]))
+                   for j, c in enumerate(frames))
+
+
 LAPS = [(0, 96), (6, 214), (13, 292), (21, 326), (27, 331), (30, 118), (34, 96), (40, 236), (47, 301), (50, 172), (54, 158),
         (61, 262), (68, 311), (72, 324), (75, 148), (79, 122), (87, 246), (94, 302), (97, 112), (100, 96)]
 
@@ -178,7 +185,7 @@ def scene(film, live):
     ahead = lambda kind, vals: f'<animateTransform attributeName="transform" type="{kind}" calcMode="discrete" values="{";".join(vals)}" begin="{OUT}s" dur="{launch / FPS:.3f}s"/>'
     shake = f'<animateTransform attributeName="transform" type="translate" begin="{OUT + .2:.1f}s" values="0 0;.5 -.7;-.4 .5;.6 .2;-.2 -.4;0 0" dur=".43s" repeatCount="indefinite"/>'
     car = (f'<g>{ahead("translate", [f"{x} {y}" for _, x, y in film["lead"]])}<g>{ahead("scale", [str(k) for k, _, _ in film["lead"]])}'
-           f'<g>{shake}{speed}{grid}{shine(film["shine"], launch)}</g></g></g>')
+           f'<g>{shake}{speed}{wheels(film["wheels"], OUT + 1 / FPS)}{grid}{shine(film["shine"], launch)}</g></g></g>')
     # a little hand-held movement once it is flying
     zoom = "".join(f'<animateTransform attributeName="transform" type="{kind}" values="{v}" begin="{OUT}s" dur="2.4s" calcMode="spline" keySplines=".4 0 .6 1" keyTimes="0;1" fill="freeze"{more}/>'
                    for kind, v, more in (("translate", "0 0;-7 -4.2", ""), ("scale", "1;1.014", ' additive="sum"')))

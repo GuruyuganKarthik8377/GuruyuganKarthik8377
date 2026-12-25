@@ -10,7 +10,7 @@ set -e
 cd "${0:a:h}"
 B=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
 O=$PWD/out
-mkdir -p $O/film/{sweep,run,car,shine,sparks} $O/raw
+mkdir -p $O/film/{sweep,run,car,wheels,shine,sparks} $O/raw
 export PYTHONDONTWRITEBYTECODE=1
 
 blender() {        # shows the useful lines, and stops everything if a step fails
@@ -44,6 +44,10 @@ blender carlayer.py -- $(for f in $O/raw/lit/*.exr; do echo $f ${f%.exr}; done)
 blender shine.py -- $O/raw/lit 75 94 $(( int(800 * ${SCALE:-1}) )) $O/film/shine
 dark=$(cat $O/film/shine/base.txt)
 shoot speed $dark 1700 220 shot=go layer=car wheels=1 surge=0
+for i in 0 1 2 3 4; do        # the wheels in five steps of an eighth of a turn, blurred just enough to see the spokes go round
+  shoot wheel$i $dark 1700 220 shot=go layer=car wheels=1 surge=0 crop=.1,.645,.25,.45 turn=$(( 3.14159265 / 20 * i )) smear=.42
+  blender carlayer.py -- $O/raw/wheel$i/0$dark.exr $O/film/wheels/$i
+done
 blender carlayer.py -- $O/raw/grid/000.exr $O/film/car/grid $O/raw/speed/0$dark.exr $O/film/car/speed
 
 # 4. sparks from under the floor

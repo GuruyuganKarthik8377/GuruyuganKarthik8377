@@ -5,16 +5,18 @@ The folder holds the pictures rendered in Blender (scripts in pitwall/blender):
   sweep/   100 frames, the camera swings round the car while the five lights come on
   run/     75 frames of launch, then 21 of a loop at full speed; the car is left out, so it can stay perfectly sharp on its own layer
   car/     the car alone: standing (grid) and at speed (speed), each as colour + transparency
+  wheels/  the car at speed once more, close round its wheels: five steps of an eighth of a turn, which then repeats
   shine/   passing floodlights rolling over the bodywork, one picture per loop frame
   sparks/  one shower of sparks
 Frames are kept apart because Safari does not play an animated image that sits inside an SVG."""
 import base64, glob, io, json, math, os, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).parent
 FPS, LAUNCH, LOOP = 24, 75, 20
+WHEEL_AT = (170, 561)       # corner of the wheel pictures inside the full 1700 x 1020 one (crop= in render.sh)
 HERO = dict(az=40, dist=11.5, z=.72, fov=17.4, x=.38, aim=.86)      # the film's closing camera, the same numbers as in pitwall/blender/world.py
 
 
@@ -63,8 +65,8 @@ def surge(f):
     return .34 * ease(t / .42) if t < .42 else .34 * (1 - ease(min(1, (t - .42) / 1.7)))
 
 
-def lead():
-    """The same surge as seen by the camera: scale and shift of the car picture for every launch frame."""
+def camera():
+    """Where a point on the car (forward, left, up, in metres) lands in the 1000 x 600 scene."""
     az, d, z, k = math.radians(HERO['az']), HERO['dist'], HERO['z'], 300 / math.tan(math.radians(HERO['fov'] / 2))
     run = math.sqrt(d * d - (z - HERO['aim']) ** 2)
     eye = (HERO['x'] + run * math.sin(az), -run * math.cos(az), z)
@@ -76,6 +78,12 @@ def lead():
     def see(p):
         q = [a - b for a, b in zip(p, eye)]
         return 500 + dot(q, rt) / dot(q, fw) * k, 300 - dot(q, up) / dot(q, fw) * k
+    return see
+
+
+def lead():
+    """The same surge as seen by the camera: scale and shift of the car picture for every launch frame."""
+    see = camera()
     pts = [(1.75, -.95, 0), (-1.75, -.95, 0), (1.75, -.95, .72), (-1.75, -.95, .72), (-.1, 0, .97), (2.9, 0, .25), (-2.3, -.49, .95), (.3, -.7, .3)]
     out = []
     for f in range(LAUNCH):
@@ -85,6 +93,18 @@ def lead():
         s = sum((p[0] - mx) * (q[0] - nx) + (p[1] - my) * (q[1] - ny) for p, q in zip(a, b)) / sum((p[0] - mx) ** 2 + (p[1] - my) ** 2 for p in a)
         out.append((round(s, 5), round(nx - s * mx, 2), round(ny - s * my, 2)))
     return out
+
+
+def wheel(path, w):
+    """One step of the turning wheels: only what is inside the two near rims, so the tyres around them stay as they are."""
+    see, full, k = camera(), Image.new('RGB', (1700, 1020)), 1.7
+    full.paste(Image.open(path).convert('RGB'), WHEEL_AT)
+    mask = Image.new('L', (6800, 4080), 0)
+    for x, y in ((1.75, -.924), (-1.75, -.927)):        # centre of each rim's outer face
+        rim = [see((x + .233 * math.cos(q / 30 * math.pi), y, .356 + .233 * math.sin(q / 30 * math.pi))) for q in range(60)]
+        ImageDraw.Draw(mask).polygon([(u * k * 4, v * k * 4) for u, v in rim], fill=255)
+    full.putalpha(mask.resize(full.size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(.8)))
+    return layer(full, w, 80, kind='WEBP')
 
 
 def sweep_size(u, phone=False):
@@ -113,8 +133,9 @@ if __name__ == '__main__':
                         run=list(pool.map(frame, [(f, *run_size(i, phone)) for i, f in enumerate(run)])),
                         still=b64(Image.open(run[LAUNCH]).convert('RGB').resize((still, still * 3 // 5), Image.LANCZOS), 'WEBP', quality=80, method=6),
                         speed=layer(car(D, 'speed'), car_w, 84, kind='WEBP'), grid=layer(car(D, 'grid'), car_w, 56),
+                        wheels=[wheel(f, car_w) for f in files('wheels') if f.endswith('.rgb.png')],
                         shine=[layer(Image.open(f).convert('RGBA'), shine_w, 30) for f in files('shine')],
                         sparks=[layer(Image.open(f).convert('RGBA'), spark_w, 36, k=2, y=170) for f in files('sparks')])
             (HERE / name).write_text(json.dumps(film))
             kb = lambda v: sum(len(x['data'] if isinstance(x, dict) else x) for x in v if x) // 1024
-            print(name, (HERE / name).stat().st_size // 1024, 'KB:', *(f'{k} {kb(film[k])},' for k in ('sweep', 'run', 'shine', 'sparks')), 'still', len(film['still']) // 1024, 'speed', len(film['speed']['data']) // 1024, 'grid', len(film['grid']['data']) // 1024)
+            print(name, (HERE / name).stat().st_size // 1024, 'KB:', *(f'{k} {kb(film[k])},' for k in ('sweep', 'run', 'wheels', 'shine', 'sparks')), 'still', len(film['still']) // 1024, 'speed', len(film['speed']['data']) // 1024, 'grid', len(film['grid']['data']) // 1024)

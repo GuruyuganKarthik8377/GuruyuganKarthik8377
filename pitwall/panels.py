@@ -187,8 +187,9 @@ def show(w, top, clear, floor, lamps, pieces):
     r = random.Random(44)
     for i in range(pieces):
         x, y, t = (i + r.random()) * w / pieces, clear + 20 + r.random() * (floor - clear - 60), 5 + r.random() * 5
+        hide = 790 < x < 950        # keeps the P1 board clear
         b += (f'<rect class="f" style="--a:{clear - y:.0f}px;--z:{floor + r.random() * 60 - y:.0f}px;animation-duration:{t:.1f}s;animation-delay:-{r.random() * t:.1f}s" x="{x:.0f}" y="{y:.0f}" '
-              f'width="{5 + r.random() * 4:.1f}" height="{3 + r.random() * 3:.1f}" fill="{("#E8202B", "#F4F2F0", "#B5121D", "#FF5A60")[i % 4]}"/>')
+              f'width="{5 + r.random() * 4:.1f}" height="{3 + r.random() * 3:.1f}" fill="{("#E8202B", "#F4F2F0", "#B5121D", "#FF5A60")[i % 4]}"/>') * (not hide)
     return b
 
 
@@ -196,7 +197,7 @@ def winner():
     """Vantage, the award winner: car 44 on the podium, what it won on the left, what it finds on the big screen."""
     W, H = 1000, 660
     css = SHOW
-    b = image("winner.webp", 0, 0, W, H) + rect(-260, -190, 940, 760, "url(#calm)") + show(W, 0, 424, 590, ((120, 14), (372, -2), (640, -12)), 24) + rect(0, 0, 6, H, RED)
+    b = image("winner.webp", 0, 0, W, H) + rect(-260, -190, 940, 760, "url(#calm)") + show(W, 0, 424, 590, ((-14, -17), (292, -6), (650, 11)), 24) + rect(0, 0, 6, H, RED)
     label = "Jury Recommendation Prize"
     b += rect(40, 38, width(label, 19) + 32, 38, RED, 7) + text(label, 56, 63.5, 19, WHITE, "semi")
     b += text("SEBI Securities Market TechSprint 2026", 41, 107, 18.5, "#D2D0D3", "semi")

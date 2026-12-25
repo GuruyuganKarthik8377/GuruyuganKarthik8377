@@ -9,7 +9,7 @@ from lib import *
 import lib, car
 A = dict(
     out='out', shot='sweep', frames='0', w=1000, s=64, layer='all', haze=0.62, h=0.006, rivals=1, wheels=0, seed=0, crop='', blur=1,
-    masts=1, vol=0.35, surge=1, red=280.0
+    masts=1, vol=0.35, surge=1, red=280.0, turn=0.0, smear=0.0
 )
 for q in sys.argv[sys.argv.index('--') + 1:]:
     k, v = q.split('=', 1)
@@ -220,12 +220,14 @@ for idb in (co, c, rig, lead):
         for k in fc.keyframe_points:
             k.interpolation = 'LINEAR'
 
-# wheels at racing speed: about 38 turns a second, so half a turn or more inside one exposure
+# wheels at racing speed: about 38 turns a second, so half a turn or more inside one exposure.
+# smear= sets a shorter blur instead (radians), and turn= where the wheel stands: the frames of a wheel that is seen turning
 if A['wheels']:
     for o in coll('Car').objects:
         if o.name.startswith('Spin'):
             for f in range(R0 - 1, R1 + 2):
-                o.rotation_euler = (0, 2.7 * (f - R0) * (1 if o.parent.name.endswith('R') else -1), 0)
+                q = A['turn'] + A['smear'] / 0.8333 * (f - R0) if A['smear'] else 2.7 * (f - R0)
+                o.rotation_euler = (0, q * (1 if o.parent.name.endswith('R') else -1), 0)
                 o.keyframe_insert('rotation_euler', frame=f + OFF)
             for fc in curves(o):
                 for k in fc.keyframe_points:

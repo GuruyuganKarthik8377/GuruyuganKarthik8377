@@ -9,7 +9,7 @@ from contributions import car
 from hero import image
 from limits import RIGHT, TRIES, edge, left, rich, rwrap
 from panels import ART, GLOW, ICONS, PAIR, SHOW, SHOW_DEFS, STACK, WIDE, chip, finding, outline, show, tyre, window
-from sections import CALL, FACTS, HOT, INK, PANEL, RED, SOFT, save
+from sections import CALL, FACTS, HOT, INK, PANEL, RED, SOFT, STOP, pit, save
 
 W = 500
 
@@ -50,7 +50,7 @@ def winner():
     b += text("Built with Harihara Srinivas T and Harishram B", 29, y + 110, 18, "#D2D0D3", "semi")
     top = round(y + 116)            # the scene starts here; its screen is 26 units further down
     H = top + 650
-    scene = rect(0, 0, W, H, INK) + image("winner-phone.webp", 0, top, W, 650) + rect(0, top - 1, W, 90, "url(#fade)") + show(W, top, top + 412, top + 580, ((130, -14), (370, 14)), 14)
+    scene = rect(0, 0, W, H, INK) + image("winner-phone.webp", 0, top, W, 650) + rect(0, top - 1, W, 90, "url(#fade)") + show(W, top, top + 412, top + 580, ((108, -11), (388, 11)), 14)
     fade = f'<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></linearGradient>'
     save("m-vantage", W, H, "Vantage. Jury Recommendation Prize, SEBI Securities Market TechSprint 2026.", scene + b + finding(26, top + 26, 448, 380), SHOW_DEFS + fade, SHOW)
 
@@ -165,7 +165,7 @@ def stack():
 
 def radio():
     css = ("@keyframes m{from{opacity:0;transform:translateY(10px)}}.m{animation:m .45s ease-out both}@keyframes w{0%,100%{transform:scaleY(.25)}30%{transform:scaleY(1)}65%{transform:scaleY(.5)}}.w{transform-box:fill-box;transform-origin:center;animation:w .9s ease-in-out infinite}"
-           "@keyframes i{0%{transform:translateX(-500px);animation-timing-function:cubic-bezier(.12,.72,.2,1)}15%{transform:none}82%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.5)}93%,100%{transform:translateX(500px)}}.i{animation:i 22s 2s infinite both}@keyframes o{50%{opacity:.3}}.o{animation:o 1.6s ease-in-out infinite}")
+           "@keyframes o{50%{opacity:.3}}.o{animation:o 1.6s ease-in-out infinite}" + STOP)
     b = f'<circle class="o" cx="33" cy="38" r="6" fill="{HOT}"/>' + text("Pit wall to car 44", 49, 45, 20.5, WHITE, "semi")
     for i in range(24):
         h = 6 + 20 * abs(((i * 37) % 19) / 19 - .3)
@@ -180,7 +180,7 @@ def radio():
             b += f'<g class="m" style="animation-delay:{t:.1f}s">{rect(x, y, w, h, "#C41822" if mine else "#222226", 12)}' + "".join(text(ln, x + 18, y + 30 + j * 26, 20, WHITE, "semi") for j, ln in enumerate(lines)) + "</g>"
             y, t = y + h + 10, t + 1.1
     top = y - 4
-    b = image("pit.webp", -116, top, 733, 250) + rect(0, top - 1, W, 60, "url(#f)") + f'<g class="i">{image("car.webp", 24, top + 97, 452, 125.3)}</g>' + b
+    b = pit(-137, top, .733) + rect(0, top - 1, W, 60, "url(#f)") + b
     defs = f'<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></linearGradient>'
     save("m-radio", W, top + 250, "Team radio: the pit wall asks, car 44 answers", rect(0, 0, W, top + 250, INK) + b, defs, css)
 
