@@ -21,8 +21,6 @@ FACTS = [       # label, headline, detail
 CHAIN = [       # slug, name, what it does, result or role, tech
     ("trustpay", "Trust-Pay", "Web3 payments, subscriptions and rewards with an on-chain audit log.", "Smart contract records each payment and release", "Solidity / Hardhat / ethers.js"),
     ("dhrw", "DHRW", "Encrypted medical records on IPFS. Patients choose which doctors get access.", "I wrote the smart contract", "Solidity / IPFS / MetaMask"),
-    ("authentiq", "AuthentiQ", "AI checks documents for fraud, then seals each result in a hash chain.", "Changing a saved score breaks its seal", "TypeScript / Next.js / SHA-256"),
-    ("crowdfund", "CrowdFund-DAO", "Crowdfunding prototype where backers pledge from their own wallet.", "Demo pledges sent through MetaMask", "Ethereum / ethers.js / Firebase"),
 ]
 SMALL = [       # place, slug, name, what it does, result, tech, team, where the picture is centred
     ("P6", "sakshyam", "Sakshyam", "Early warnings for urban crime trends, with the evidence shown.", "88% at spotting crime news, on 150 headlines", "FastAPI / Next.js / Supabase", "Team Good Fellas", 306),
@@ -89,30 +87,13 @@ def scene(slug):
         o = rect(46, 38, 88, 118, "#222226", 9, 'stroke="#fff" stroke-opacity=".5" stroke-width="1.5"') + rect(60, 54, 40, 5, "#F1EFEE", 2.5) + rect(60, 66, 58, 5, "#5A5A62", 2.5) + rect(60, 136, 34, 5, "#5A5A62", 2.5)
         o += f'<path d="{beat}" fill="none" stroke="#5A5A62" stroke-width="2"/><path class="h" d="{beat}" fill="none" stroke="#FF4A52" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="60 160"/>'
         return o + f'<circle cx="132" cy="150" r="21" fill="{RED}" stroke="{INK}" stroke-width="4"/><path d="M127 148V143a5 5 0 0 1 10 0V148" fill="none" stroke="#fff" stroke-width="2.400"/>' + rect(124, 148, 16, 11, "#fff", 2.5)
-    if slug == "authentiq":
-        o = rect(56, 26, 68, 86, "#222226", 8, 'stroke="#fff" stroke-opacity=".5" stroke-width="1.5"') + "".join(rect(68, y, w, 5, c, 2.5) for y, w, c in ((40, 30, "#F1EFEE"), (54, 44, "#5A5A62"), (66, 38, "#5A5A62"), (78, 44, "#5A5A62"), (90, 24, "#5A5A62")))
-        o += f'<g class="q"><rect x="48" y="30" width="84" height="16" fill="{RED}" opacity=".22"/><path d="M48 46H132" stroke="#FF4A52" stroke-width="2.5"/></g>'
-        o += '<path d="M90 114V138" stroke="#5A5A62" stroke-width="2" stroke-dasharray="3 5"/><path d="M34 158H146" stroke="#FF4A52" stroke-width="3"/>'
-        for k, x in enumerate((34, 90, 146)):
-            o += rect(x - 19, 139, 38, 38, RED if k == 1 else "#222226", 8, 'stroke="#fff" stroke-opacity=".6" stroke-width="1.5"')
-            o += f'<path d="M{x - 7} 158L{x - 2} 163L{x + 8} 152" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-        return o
-    o = '<circle cx="90" cy="100" r="52" fill="none" stroke="#2C2C31" stroke-width="13"/>'
-    o += f'<circle class="u" cx="90" cy="100" r="52" fill="none" stroke="{RED}" stroke-width="13" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="70" transform="rotate(-90 90 100)"/>'
-    for k in range(6):
-        a = k * math.tau / 6 + .4
-        o += f'<g transform="translate({n(90 + 82 * math.cos(a))} {n(100 + 82 * math.sin(a))})"><circle class="j" style="--x:{n(-62 * math.cos(a))}px;--y:{n(-62 * math.sin(a))}px;animation-delay:-{k * .6:.1f}s" r="4" fill="#F1EFEE"/></g>'
-    return o + f'<path d="M90 76L111 100L90 124L69 100Z" fill="#F1EFEE"/><path d="M90 76L111 100L90 108L69 100Z" fill="#fff"/><path d="M90 108V124L69 100Z" fill="#8C8C93"/>'
 
 
 def chain():
     """Blockchain builds, two to a row."""
     W, H, px = 490, 220, 306
     css = ("@keyframes v{to{offset-distance:100%}from{offset-distance:0%}}.v{animation:v 5s linear infinite}"
-           "@keyframes h{from{stroke-dashoffset:60}to{stroke-dashoffset:-160}}.h{animation:h 2.4s linear infinite}"
-           "@keyframes u{0%{stroke-dashoffset:327}70%,100%{stroke-dashoffset:70}}.u{animation:u 5s ease-out infinite alternate}"
-           "@keyframes j{0%{opacity:0}20%{opacity:1}80%,100%{transform:translate(var(--x),var(--y));opacity:0}}.j{animation:j 3.6s ease-in infinite}"
-           "@keyframes q{50%{transform:translateY(58px)}}.q{animation:q 4s ease-in-out infinite}")
+           "@keyframes h{from{stroke-dashoffset:60}to{stroke-dashoffset:-160}}.h{animation:h 2.4s linear infinite}")
     defs = f'<clipPath id="pic"><path d="M{px + 22} 0H{W}V{H}H{px - 14}Z"/></clipPath>' + GLOW
     for i, (slug, name, note, result, tech) in enumerate(CHAIN):
         b = rect(0, 0, W, H, PANEL) + f'<g clip-path="url(#pic)">{rect(px - 14, 0, W - px + 14, H, "url(#glow)")}<g transform="translate({px + 6} 10)">{scene(slug)}</g></g>'
