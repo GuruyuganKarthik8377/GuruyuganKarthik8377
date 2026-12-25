@@ -1,6 +1,6 @@
 #!/bin/zsh
-# The two indoor scenes, start to finish: rooms.sh /path/to/Blender [scale] [samples]. About three minutes on an M-series Mac.
-# Makes winner.webp, winner-phone.webp, pit.webp, pit-car.webp and pit-wheels.webp in the folder above.
+# The podium, the garage and the track-limits replay, start to finish: rooms.sh /path/to/Blender [scale] [samples]. About three minutes on an M-series Mac.
+# Makes winner.webp, winner-phone.webp, pit.webp, pit-car.webp, pit-wheels.webp and limits-*.webp in the folder above.
 set -e
 cd "${0:A:h}"; export PYTHONDONTWRITEBYTECODE=1
 B=${1:?path to Blender}; K=${2:-1}; S=${3:-280}
@@ -14,6 +14,11 @@ run garage bg layer=bg scale=$((2 * K))
 run garage all layer=all scale=$((2 * K))
 run garage spin layer=all spin=1 scale=$((2 * K))
 run garage mask layer=mask scale=$((2 * K))
-"$B" -b --python-exit-code 1 -P carlayer.py -- out/rooms/mask.exr out/rooms/mask > /dev/null
+run replay wide-bg layer=bg scale=$((2 * K))
+run replay wide-all layer=all scale=$((2 * K))
+run replay wide-mask layer=mask scale=$((2 * K))
+for i in 1 2 3 4; do run replay wide-turn$i layer=all turn=$i scale=$((2 * K)); done
+run replay edge view=edge scale=$((1.4 * K))
+"$B" -b --python-exit-code 1 -P carlayer.py -- out/rooms/mask.exr out/rooms/mask out/rooms/wide-mask.exr out/rooms/wide-mask > /dev/null
 "$B" -b --python-exit-code 1 -P finish.py -- in=out/rooms out=out/rooms > /dev/null
 python3 cutout.py

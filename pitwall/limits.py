@@ -1,7 +1,7 @@
 """Track limits: five real tries at pushing the AI over the line, and what the code did about each.
 
 Every entry in TRIES is taken from the project's own code or tests, linked at the commit it was read from.
-Pictures: limits-track.webp and limits-car.webp (replay), limits-line.webp (track edge), all from limits3d.html."""
+Pictures: limits-track.webp and limits-car.webp (replay), limits-line.webp (track edge), all from blender/replay.py."""
 from kit import *
 from hero import image
 from sections import save, RED, HOT, INK, SOFT
@@ -43,9 +43,10 @@ def rwrap(s, size, w):
 
 
 def banner():
-    """A replay: car 44 runs wide, the picture freezes, the lap is deleted. 9 seconds, on a loop."""
+    """A replay: car 44 slides off the track (its path is where blender/replay.py's camera sees it from 31 m back), the picture freezes, the lap is deleted. 9 seconds, on a loop."""
     H = 380
-    css = ("@keyframes c{0%{transform:translate(-330px,-128px) scale(.86);opacity:0;animation-timing-function:cubic-bezier(.2,.6,.3,1)}5%{opacity:1}26%,90%{transform:none;opacity:1}97%,100%{transform:none;opacity:0}}.c{transform-origin:760px 260px;animation:c 9s infinite}"
+    css = ("@keyframes c{0%{transform:translate(-644px,-304px) scale(.36);animation-timing-function:cubic-bezier(.3,.5,.35,1)}26%,90%{transform:none;opacity:1}97%,100%{transform:none;opacity:0}}.c{transform-origin:709.2px 262.1px;animation:c 9s infinite}"
+           "@keyframes r{0%,25.9%{opacity:1}26%,100%{opacity:0}}.r{animation:r 9s infinite}@keyframes w{0%,19.9%{opacity:1}20%,100%{opacity:0}}.w{animation:w .20833s infinite}"
            "@keyframes h{0%,27%{opacity:0}30%,90%{opacity:1}94%,100%{opacity:0}}.h{animation:h 9s infinite}"
            "@keyframes v{0%,46%{opacity:0;transform:translateX(18px)}50%,90%{opacity:1;transform:none}94%,100%{opacity:0}}.v{animation:v 9s infinite}"
            "@keyframes l{0%,28%{stroke-dashoffset:1}44%,100%{stroke-dashoffset:0}}.l{animation:l 9s infinite}")
@@ -55,8 +56,9 @@ def banner():
     pts = [edge(x) for x in (-9, -6, -4, -2.6, -1.5, 0, 1.5, 3, 4.4)]
     path = "M" + "L".join(f"{n(x)} {n(y)}" for x, y in pts)
     b += f'<g class="h"><path class="l" d="{path}" pathLength="1" stroke-dasharray="1" fill="none" stroke="{HOT}" stroke-width="12" opacity=".45"/><path class="l" d="{path}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#fff" stroke-width="4"/></g>'
-    b += f'<g class="c">{image("limits-car.webp", 542.9, 149.2, 434.2, 215.8)}</g>'
-    x0, y0, x1, y1, k = 528, 136, 986, 370, 26
+    turning = "".join(f'<g class="w" opacity="0" style="animation-delay:{i / 24 - 5 / 24:.4f}s">{image(f"limits-turn{i}.webp", 540, 190, 325, 140)}</g>' for i in range(1, 5))      # the wheels turn until the picture freezes
+    b += f'<g class="c">{image("limits-car.webp", 505, 120, 495, 260)}<g class="r" opacity="0">{turning}</g></g>'
+    x0, y0, x1, y1, k = 514, 128, 988, 370, 26
     b += f'<g class="h"><path d="M{x0} {y0 + k}V{y0}H{x0 + k}M{x1 - k} {y0}H{x1}V{y0 + k}M{x1} {y1 - k}V{y1}H{x1 - k}M{x0 + k} {y1}H{x0}V{y1 - k}" fill="none" stroke="#fff" stroke-width="3"/></g>'
     b += f'<g class="h">{rect(712, 28, 262, 78, "#0A0A0C", 10, "opacity=" + chr(34) + ".88" + chr(34))}' + text("Car 44, off track", 732, 58, 19, WHITE, "semi") + "</g>"
     b += f'<g class="v">{rect(712, 70, 262, 36, RED, 8)}{text("Lap deleted", 732, 94.5, 20, WHITE, "semi")}</g>'
@@ -68,9 +70,9 @@ def banner():
 
 
 def edge(x):
-    """A point x metres along the white line, on the 1000x380 picture. Same camera as limits3d.html."""
+    """A point x metres along the white line, on the 1000x380 picture. Same camera as blender/replay.py."""
     import math
-    az, d, cy, tx, ty, tz, fov, yaw, cz = math.radians(34), 14, 6, -3.55, .45, .4, 23, math.radians(6), 4.9
+    az, d, cy, tx, ty, tz, fov, yaw, cz = math.radians(34), 14, 6, -3.2, .45, .4, 23, math.radians(6), 4.9
     zt = 3.62 - cz
     p = (x * math.cos(yaw) - zt * math.sin(yaw), 0, x * math.sin(yaw) + zt * math.cos(yaw))
     run = math.sqrt(d * d - (cy - ty) ** 2)

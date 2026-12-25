@@ -103,6 +103,23 @@ def ready(w, h, samples):
     b.inputs[1].default_value = 0.35
 
 
+def spin(smear, turn=0.0):
+    """turns the wheels: smear is how far they go within one exposure, in radians, and turn where they stand"""
+    for o in coll('Car').objects:
+        if o.name.startswith('Spin'):
+            for f in (0, 1, 2):
+                o.rotation_euler = (0, (turn + smear / 0.83 * (f - 1)) * (1 if o.parent.name.endswith('R') else -1), 0)
+                o.keyframe_insert('rotation_euler', frame=f)
+            for l in o.animation_data.action.layers:
+                for b in l.strips[0].channelbags:
+                    for c in b.fcurves:
+                        for k in c.keyframe_points:
+                            k.interpolation = 'LINEAR'
+    sc.frame_set(1)
+    sc.render.use_motion_blur = True
+    sc.render.motion_blur_shutter = 0.83
+
+
 def shoot(path):
     t = time.time()
     sc.render.filepath = path

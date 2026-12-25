@@ -163,20 +163,8 @@ if A['layer'] == 'mask':
     r.image_settings.color_mode = 'RGBA'
     for o in coll('Garage').objects:
         o.hide_render = True
-if A['spin']:        # half a turn or more within one exposure
-    for o in coll('Car').objects:
-        if o.name.startswith('Spin'):
-            for f in (0, 1, 2):
-                o.rotation_euler = (0, 2.7 * f * (1 if o.parent.name.endswith('R') else -1), 0)
-                o.keyframe_insert('rotation_euler', frame=f)
-            for l in o.animation_data.action.layers:
-                for b in l.strips[0].channelbags:
-                    for c in b.fcurves:
-                        for k in c.keyframe_points:
-                            k.interpolation = 'LINEAR'
-    sc.frame_set(1)
-    r.use_motion_blur = True
-    r.motion_blur_shutter = 0.83
+if A['spin']:
+    spin(2.24)        # a third of a turn and more: at pit-lane speed the spokes are a blur
 from bpy_extras.object_utils import world_to_camera_view as see
 sc.view_layers[0].update()
 wheel = lambda dx, dy: see(sc, cam, Vector((dx, dy, 0)))

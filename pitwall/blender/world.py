@@ -165,7 +165,11 @@ def marbles():
     coll('Track').objects.link(bpy.data.objects.new('Marbles', me))
 
 
-def kerbs():
+KERBS = [(-3.72, -4.85, -30, 15, 0.02), (-3.72, -4.85, -460, -30, 1.0), (8.05, 9.2, -110, 15, 0.04), (8.05, 9.2, -460, -110, 1.0), (8.05, 9.2, 126, 460, 1.0)]
+
+
+def kerbs(spans=KERBS):
+    """spans: inner edge, outer edge, from, to, step along the track. A step under 0.1 m shows the ribs"""
     s = N('kerb')
     P = s.pos()
     X, Y, Z = s.n('SeparateXYZ', {'Vector': P}).outputs
@@ -187,11 +191,8 @@ def kerbs():
         G[..., 1] = y0 + (y1 - y0) * t
         G[..., 2] = 0.004 + up * (0.62 + 0.38 * rib[:, None])
         grid('Kerb', G, s.m, angle=50)
-    kerb(-3.72, -4.85, -30, 15, 0.02)
-    kerb(-3.72, -4.85, -460, -30, 1.0)
-    kerb(8.05, 9.2, -110, 15, 0.04)
-    kerb(8.05, 9.2, -460, -110, 1.0)
-    kerb(8.05, 9.2, 126, 460, 1.0)
+    for q in spans:
+        kerb(*q)
 
 
 def verges():
