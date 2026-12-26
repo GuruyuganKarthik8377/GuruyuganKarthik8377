@@ -8,7 +8,7 @@ from hero import image
 OUT = HERE.parent / "assets"
 RED, INK, PANEL, SOFT = "#E8202B", "#0D0D0F", "#151518", "#A9A9B0"
 
-# Edit a line, run `python3 pitwall/panels.py`. Screenshots live in pitwall/shots, already cropped and graded.
+# Edit a line, run `python3 pitwall/panels.py`. Screenshots live in pitwall/shots, cropped, in the apps' own colours, a touch darker.
 # Fields: place, slug, name, summary, documented result, tech, team ("" if none to credit).
 PAIR = [        # side by side, screenshot on top
     ("P2", "levee", "LEVee", "Pays vetted responders before a hurricane lands. AI advises, fixed rules decide.",
