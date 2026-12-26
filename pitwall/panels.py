@@ -229,7 +229,7 @@ def link(label, icon, W):
              "cv": f'<path d="M-6 -8H2L6.500 -3.500V8H-6Z" fill="none" stroke="{col}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-2.800 0H3.300M-2.800 3.600H3.300" stroke="{col}" stroke-width="1.6" stroke-linecap="round"/>',
              "down": f'<path d="M0 -7.500V2.500M-4.500 -1.500L0 3L4.500 -1.500M-7 7H7" fill="none" stroke="{col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
              "award": f'<path d="M0 -7L2.100 -2.500L7 -2L3.300 1.300L4.400 6.200L0 3.600L-4.400 6.200L-3.300 1.300L-7 -2L-2.100 -2.500Z" fill="{col}"/>'}
-    marks["pdf"] = marks["cv"]
+    marks["pdf"], marks["contract"] = marks["cv"], marks["code"]
     css = "@keyframes p{from{r:5px;opacity:.9}to{r:13px;opacity:0}}.p{animation:p 1.8s ease-out infinite}"
     size, hot = 18.5, icon in ("live", "pdf")
     x = (W - width(label, size) - 26) / 2
@@ -239,12 +239,12 @@ def link(label, icon, W):
     return svg(f"{W:.2f}", H, label, b, defs, css, 10)
 
 
-LABEL = {"live": "Live app", "video": "Demo video", "guide": "Demo guide", "shots": "Screenshots", "code": "Source code", "award": "SEBI results",
+LABEL = {"live": "Live app", "video": "Demo video", "guide": "Demo guide", "shots": "Screenshots", "code": "Source code", "contract": "Smart contract", "award": "SEBI results",
          "in": "LinkedIn", "mail": "Email", "flag": "Projects", "branch": "Open source", "cv": "Resume", "pdf": "Open resume", "down": "Download PDF"}
-SHORT = {"live": "app", "video": "video", "guide": "guide", "shots": "shots"}       # after the project's name, on phones
+SHORT = {"live": "app", "video": "video", "guide": "guide", "shots": "shots", "contract": "contract"}       # after the project's name, on phones
 ROWS = [        # every row of buttons on the page. A name says which project it belongs to when two share a row
     ("in", "mail", "cv", "flag", "branch"), ("pdf", "down"), ("live", "video", "code", "award"), ("guide", "code"), ("video", "code"), ("live", "shots"), ("live", "shots", "code"),
-    ("live LEVee", "video LEVee", "live Treadle", "video Treadle"), ("guide Sakshyam", "shots Sakshyam", "live Kavrix", "guide Kavrix"),
+    ("live LEVee", "video LEVee", "live Treadle", "video Treadle"), ("guide Sakshyam", "shots Sakshyam", "live Kavrix", "guide Kavrix"), ("contract Trust-Pay", "contract DHRW"),
 ]
 
 
